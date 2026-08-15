@@ -15,7 +15,7 @@ from .ast_nodes import ArrowDecl, ContainerDecl, ConstraintExpr, FigureDecl, Obj
 from .constraints import Constraint
 from .dag import DAG, build_dag
 from .errors import ResolveError
-from .ir import FlatIR
+from .ir import CalloutInfo, FlatIR
 from .objects import ArrowObject, LayoutObject, ObjType, Waypoint
 
 
@@ -56,7 +56,7 @@ class RankedLayout:
 class RankResolver:
     """Three-pass rank-based layout resolver."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.objects: dict[str, LayoutObject] = {}
         self.arrows: list[ArrowObject] = []
         self.constraints: list[Constraint] = []
@@ -69,8 +69,8 @@ class RankResolver:
         self._standalone_nodes: list[str] = []  # nodes not in any container
         self._arrow_pairs: list[tuple[str, str]] = []  # (source, target) from arrow decls
         self._bus_groups: list[tuple[str, str, str]] = []  # (group_id, source, target)
-        self._bus_map: dict = {}
-        self._callouts: list = []  # CalloutInfo list
+        self._bus_map: dict[str, str] = {}
+        self._callouts: list[CalloutInfo] = []  # CalloutInfo list
 
     def resolve(self, figure: FigureDecl) -> FlatIR:
         """Resolve a figure AST into a FlatIR using rank-based layout."""
@@ -1226,8 +1226,8 @@ class RankResolver:
 
 # ─── Helpers ───
 
-def _resolve_props(decl: ObjectDecl | ContainerDecl) -> dict[str, str | float]:
-    props = {}
+def _resolve_props(decl: ObjectDecl | ContainerDecl) -> dict[str, str | float | bool]:
+    props: dict[str, str | float | bool] = {}
     for p in decl.properties:
         if isinstance(p.value, bool):
             props[p.key] = p.value

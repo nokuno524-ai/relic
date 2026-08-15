@@ -98,9 +98,9 @@ class ArrowRouter:
         base_range = angle_ranges.get(anchor, (45, 135))
         # Distribute evenly
         if total == 1:
-            angle = (base_range[0] + base_range[1]) // 2
+            angle = float((base_range[0] + base_range[1]) // 2)
         else:
-            angle = base_range[0] + (base_range[1] - base_range[0]) * idx / (total - 1)
+            angle = float(base_range[0] + (base_range[1] - base_range[0]) * idx / (total - 1))
         return str(int(angle))
 
     def _escape_point(self, obj: LayoutObject, anchor: str) -> tuple[float, float]:

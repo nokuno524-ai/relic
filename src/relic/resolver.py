@@ -48,9 +48,9 @@ _TYPE_MAP = {
 _UNIT_TO_MM = {"mm": 1.0, "cm": 10.0, "pt": 0.3528, "%": 1.0}
 
 
-def _resolve_props(decl: ObjectDecl | ContainerDecl) -> dict[str, str | float]:
+def _resolve_props(decl: ObjectDecl | ContainerDecl) -> dict[str, str | float | bool]:
     """Extract named properties from declaration."""
-    props = {}
+    props: dict[str, str | float | bool] = {}
     for p in decl.properties:
         if isinstance(p.value, bool):
             props[p.key] = p.value
@@ -66,7 +66,7 @@ def _offset_to_mm(offset: float, unit: str) -> float:
 class _LegacyResolver:
     """Legacy constraint-based resolver (kept as fallback)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.objects: dict[str, LayoutObject] = {}
         self.arrows: list[ArrowObject] = []
         self.constraints: list[Constraint] = []
