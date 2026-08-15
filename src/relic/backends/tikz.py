@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from ..ir import FlatIR
-from ..objects import ObjType
+from ..objects import ArrowObject, ObjType
 from ..themes import get_theme
 
 _OBJ_TYPE_TO_TIKZ = {
@@ -76,7 +76,14 @@ def _wrap_math(label: str) -> str:
 
 
 def generate_tikz(ir: FlatIR) -> str:
-    """Generate a standalone .tex file from a FlatIR."""
+    """Generate TikZ code from the flat IR.
+
+    Args:
+        ir: The FlatIR output from the resolver.
+
+    Returns:
+        String containing the compiled TikZ document.
+    """
     theme = get_theme(ir.theme)
     lines: list[str] = []
 
@@ -157,7 +164,7 @@ def generate_tikz(ir: FlatIR) -> str:
 
     # Find the anchor node (first non-container with no positioning metadata)
     anchor_name = None
-    positioned_names = set()
+    positioned_names: set[str] = set()
     for name, obj in non_containers:
         if not obj.pos_direction and not obj.pos_reference:
             anchor_name = name
@@ -328,11 +335,11 @@ def generate_tikz(ir: FlatIR) -> str:
         # Label with position
         label_part = ""
         if arrow.label:
-            pos = arrow.label_pos
+            float_pos = float(arrow.label_pos)
             pos_desc = "midway"
-            if pos < 0.4:
+            if float_pos < 0.4:
                 pos_desc = "near start"
-            elif pos > 0.6:
+            elif float_pos > 0.6:
                 pos_desc = "near end"
             label_part = f" node[{pos_desc}, above, font=\\small] {{{_format_label(arrow.label)}}}"
 

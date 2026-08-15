@@ -91,7 +91,7 @@ class Parser:
         remaining_props = []
         for p in props:
             if p.key == "layout":
-                layout = p.value
+                layout = str(p.value)
             else:
                 remaining_props.append(p)
         # Layout can also be the first positional prop or from keywords like flow-v
@@ -170,7 +170,7 @@ class Parser:
                     fill = str(p.value)
         return CalloutStmt(source=src_tok.value, target=tgt_tok.value, style=style, fill=fill)
 
-    def _parse_positioned_after_name(self, name: str, line: int) -> ConstraintExpr:
+    def _parse_positioned_after_name(self, name: str, line: int) -> list[ConstraintExpr]:
         """Parse: Name positioned right-of Reference [gap: Nmm]"""
         self.advance()  # consume 'positioned'
         dir_tok = self.expect(TokenType.IDENT)
@@ -214,10 +214,10 @@ class Parser:
                 offset=0.0,
                 offset_unit="mm",
             )
-            return (primary, centering)
-        return primary
+            return [primary, centering]
+        return [primary]
 
-    def _parse_object_or_constraint(self) -> ObjectDecl | ConstraintExpr:
+    def _parse_object_or_constraint(self) -> ObjectDecl | ConstraintExpr | list[ConstraintExpr]:
         """Parse either an object declaration, constraint, or positioned statement."""
         name_tok = self.advance()
         if self.peek().type == TokenType.DOT:
@@ -314,13 +314,14 @@ class Parser:
         if tok.type == TokenType.IDENT:
             self.advance()
             # Could be something like "accent-blue!20"
-            val = tok.value
+            ident_val: str = tok.value
             while self.peek().type == TokenType.IDENT and self.peek().value.startswith("!"):
-                val += self.advance().value
+                ident_val += self.advance().value
             # Handle IDENT-dashed-ident patterns: look for color!N patterns
-            return val
+            return ident_val
         raise ParseError(f"Expected value, got {tok.type.name}", tok.line)
 
 
 def parse(tokens: list[Token]) -> FigureDecl:
+    """Parse a list of tokens into a FigureDecl AST."""
     return Parser(tokens).parse()

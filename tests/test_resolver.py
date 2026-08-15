@@ -111,3 +111,27 @@ def test_ghosted_objects_not_separated():
     # A should not have been moved (G is ghosted)
     assert abs(a.x) < 0.01  # A stays at default position
     assert abs(g.x - (a.left + 5.0 + g.width / 2)) < 0.1
+
+def test_legacy_resolver_fallback(monkeypatch):
+    """Test that the legacy resolver is called if RankResolver raises a non-ResolveError."""
+    from relic.resolver import _legacy_resolve, RankResolver
+
+    def mock_resolve(self, figure):
+        raise ValueError("Simulated rank resolver failure")
+
+    monkeypatch.setattr(RankResolver, "resolve", mock_resolve)
+
+    ir = _resolve(
+        'figure "T" [width: 12cm]:\n'
+        '  A [box, label: "Box A"]\n'
+        '  B [box, label: "Box B"]\n'
+        '  B.left = A.right + 25mm\n'
+        '  B.center-y = A.center-y'
+    )
+
+    assert "A" in ir.objects
+    assert "B" in ir.objects
+    a = ir.objects["A"]
+    b = ir.objects["B"]
+    assert abs(b.left - (a.right + 25.0)) < 0.01
+    assert abs(b.center_y - a.center_y) < 0.01

@@ -9,17 +9,19 @@ from .errors import CyclicDependencyError
 class DAG:
     """Directed acyclic graph for constraint dependencies."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.nodes: set[str] = set()
         self.edges: dict[str, list[str]] = {}  # node -> nodes it depends on
         self.constraints: list[Constraint] = []
 
-    def add_node(self, name: str):
+    def add_node(self, name: str) -> None:
+        """Add a node to the DAG."""
         self.nodes.add(name)
         if name not in self.edges:
             self.edges[name] = []
 
-    def add_constraint(self, constraint: Constraint):
+    def add_constraint(self, constraint: Constraint) -> None:
+        """Add a constraint to the DAG, creating an edge from source to target."""
         self.add_node(constraint.target_name)
         self.add_node(constraint.source_name)
         self.constraints.append(constraint)
@@ -27,7 +29,7 @@ class DAG:
         self.edges[constraint.target_name].append(constraint.source_name)
 
     def topological_sort(self) -> list[str]:
-        """Return nodes in topological order. Raises on cycle."""
+        """Return nodes in topological order. Raises CyclicDependencyError on cycle."""
         # Kahn's algorithm
         in_degree: dict[str, int] = {n: 0 for n in self.nodes}
         adj: dict[str, list[str]] = {n: [] for n in self.nodes}
